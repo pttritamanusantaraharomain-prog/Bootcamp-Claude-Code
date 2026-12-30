@@ -40,16 +40,23 @@ const GUIDES = {
         hilang sendiri.
       </>,
       <>
-        Kalau masih sama, buka <VercelLink />, masuk ke <b>Storage</b>, dan
-        pastikan database kamu masih ada dan aktif.
+        Kalau masih sama, buka <VercelLink />, masuk ke <b>Storage</b>, dan cek
+        apakah database kamu masih ada. Upstash menghapus database gratis yang
+        tidak dipakai sekitar 30 hari.
       </>,
       <>
-        Kalau database pernah dihapus atau diganti, buka databasenya, lalu{" "}
-        <b>Projects</b>, dan hubungkan lagi ke project ini.
+        Kalau sudah tidak ada,{" "}
+        <ExternalLink href="https://vercel.com/marketplace/upstash">
+          buat database baru
+        </ExternalLink>
+        . Buka <b>Projects</b>, klik <b>Connect Project</b>, dan pilih project
+        ini. Centang <b>Production</b> dan <b>Preview</b>, dan biarkan{" "}
+        <b>Connection Name</b> kosong.
       </>,
       <>
-        Setelah itu buka project ini, lalu <b>Deployments</b>. Klik <b>⋯</b> di
-        deployment teratas dan pilih <b>Redeploy</b>.
+        Buka project ini, lalu <b>Deployments</b>. Klik <b>⋯</b> di deployment
+        teratas dan pilih <b>Redeploy</b>. Setelah statusnya <b>Ready</b>, klik{" "}
+        <b>Coba lagi</b>.
       </>,
     ],
   },

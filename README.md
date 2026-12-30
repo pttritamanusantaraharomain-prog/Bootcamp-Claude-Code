@@ -173,8 +173,9 @@ Aplikasi tidak menemukan env var database.
 
 Env var sudah ada, tetapi database menolak atau tidak menjawab.
 - Tunggu satu menit, lalu klik **Coba lagi**.
-- Buka **Storage** di Vercel dan pastikan databasenya masih ada dan aktif.
-- Kalau database pernah dihapus atau tokennya diganti, hubungkan ulang (langkah 1B), lalu deploy ulang (langkah 1C).
+- Buka **Storage** di Vercel dan cek apakah databasenya masih ada. Upstash [menghapus database gratis yang tidak menerima permintaan sekitar 30 hari](https://upstash.com/docs/redis/help/faq), setelah mengirim email peringatan. Env var lamanya bisa tetap tertinggal di project.
+- Kalau sudah tidak ada: buat database baru dan hubungkan (langkah 1A dan 1B), lalu deploy ulang (langkah 1C).
+- Kalau Vercel menolak karena nama env var sudah dipakai: buka project > **Settings** > **Environment Variables**, hapus variabel berawalan `KV_` dan `REDIS_URL` yang lama, lalu hubungkan lagi.
 
 **Nilai env var tidak terlihat di Vercel**
 - Itu normal. Nilainya disembunyikan karena bersifat rahasia, dan kamu tidak perlu melihat atau menyalinnya.
