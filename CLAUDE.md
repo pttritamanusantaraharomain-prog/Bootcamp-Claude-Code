@@ -21,6 +21,7 @@ Built with Next.js, Tailwind CSS, and Upstash Redis. Deploy to Vercel in < 1 wee
 - `lib/status.js` — Status enum + color definitions
 - `lib/relative-time.js` — Human-readable time formatting ("changed 2 hours ago")
 - `components/StatusCard.js` — Editable card for your row, read-only cards for others
+- `components/DatabaseGuide.js` — Step-by-step guide shown when the database is not configured or unreachable
 - `app/page.js` — Main UI: name picker + status board + polling loop
 - `app/api/status/route.js` — GET all / POST one person's update
 - `app/layout.js` — Root layout with viewport meta
@@ -46,6 +47,8 @@ Returns all team members with current status, sorted by `config/team-members.js`
 
 **POST /api/status**
 Update one person's status. Validates name, status value, task length.
+
+**Database errors** return HTTP 503 with a `code`: `DB_NOT_CONFIGURED` (env vars missing) or `DB_CONNECTION_FAILED` (env vars set, database unreachable). Never return the raw library error: it can contain the database URL.
 
 ### Frontend
 

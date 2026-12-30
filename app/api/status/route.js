@@ -1,4 +1,4 @@
-import { getRedis, STATUS_KEY } from "@/lib/redis";
+import { databaseErrorResponse, getRedis, STATUS_KEY } from "@/lib/redis";
 import { TEAM_MEMBERS } from "@/config/team-members";
 import { STATUS_OPTIONS, DEFAULT_STATUS_VALUE, MAX_TASK_LENGTH } from "@/lib/status";
 
@@ -24,7 +24,7 @@ export async function GET() {
 
     return Response.json({ members });
   } catch (err) {
-    return Response.json({ error: err.message }, { status: 500 });
+    return databaseErrorResponse(err);
   }
 }
 
@@ -58,6 +58,6 @@ export async function POST(request) {
     await redis.hset(STATUS_KEY, { [name]: entry });
     return Response.json({ name, ...entry });
   } catch (err) {
-    return Response.json({ error: err.message }, { status: 500 });
+    return databaseErrorResponse(err);
   }
 }
