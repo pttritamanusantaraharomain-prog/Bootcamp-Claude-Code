@@ -16,13 +16,35 @@ Aplikasi web sederhana untuk tim kecil menampilkan & update status kerja secara 
 
 ## Setup & Deploy
 
-### 1. Setup Upstash Redis di Vercel
+### 1. Hubungkan database (Upstash Redis) di Vercel
 
-1. Kunjungi https://vercel.com/integrations/upstash
-2. Klik "Add Integration"
-3. Login dengan akun Vercel kamu
-4. Pilih project kamu (atau buat project baru di Vercel)
-5. Tunggu Upstash selesai setup — env var `KV_REST_API_URL` & `KV_REST_API_TOKEN` akan otomatis ditambahkan
+Kamu **tidak perlu menyalin URL atau token apa pun**. Vercel mengisinya otomatis saat database dihubungkan ke project.
+
+**A. Buat database** (lewati kalau sudah punya)
+
+1. Buka https://vercel.com/marketplace/upstash dan klik **Install**.
+2. Pilih produk **Upstash for Redis**, lalu pilih region dan paket.
+3. Isi nama database, lalu klik **Create**.
+
+**B. Hubungkan database ke project**
+
+1. Di dashboard Vercel, buka **Storage** dan pilih database kamu.
+2. Buka **Projects**, lalu klik **Connect Project**.
+3. Pilih project aplikasi ini. Centang **Production** dan **Preview**.
+4. Biarkan **Connection Name** kosong. Kalau diisi, nama env var berubah dan aplikasi tidak menemukannya.
+5. Klik **Connect**.
+
+**C. Deploy ulang (wajib)**
+
+Deployment lama tidak ikut mendapat env var baru.
+
+1. Buka project kamu, lalu **Deployments**.
+2. Di deployment teratas, klik **⋯** lalu **Redeploy**, dan konfirmasi.
+3. Tunggu sampai statusnya **Ready**, lalu buka lagi aplikasinya.
+
+Kalau database belum terhubung, aplikasi menampilkan langkah-langkah ini di layar.
+
+Referensi: [Vercel: Add a Native Integration](https://vercel.com/docs/integrations/install-an-integration/product-integration), [Vercel: Managing Deployments](https://vercel.com/docs/deployments/managing-deployments), [Upstash: Vercel Integration](https://upstash.com/docs/redis/howto/vercelintegration).
 
 ### 2. Customize Daftar Anggota Tim
 
@@ -138,9 +160,25 @@ Ini fitur, bukan bug. Prioritas: **kesederhanaan & cepat build**. Kalau butuh fe
 
 ## Troubleshooting
 
-**"Database belum terhubung"**
-- Pastikan `KV_REST_API_URL` & `KV_REST_API_TOKEN` sudah set di Vercel env var.
-- Deploy ulang setelah set env var.
+**"Database belum terhubung"** (kode `DB_NOT_CONFIGURED`)
+
+Aplikasi tidak menemukan env var database.
+- Buka project kamu > **Settings** > **Environment Variables**. Harus ada `KV_REST_API_URL` dan `KV_REST_API_TOKEN`.
+- Belum ada: ikuti Setup langkah 1B, lalu 1C.
+- Sudah ada: biasanya deployment dibuat sebelum database dihubungkan. Cukup deploy ulang (langkah 1C).
+- Namanya berawalan lain, misalnya `DB1_KV_REST_API_URL`: hubungkan ulang dengan **Connection Name** kosong.
+- Punya lebih dari satu project Vercel untuk repo ini: pastikan yang kamu cek adalah project dari alamat yang kamu buka.
+
+**"Database tidak bisa dihubungi"** (kode `DB_CONNECTION_FAILED`)
+
+Env var sudah ada, tetapi database menolak atau tidak menjawab.
+- Tunggu satu menit, lalu klik **Coba lagi**.
+- Buka **Storage** di Vercel dan pastikan databasenya masih ada dan aktif.
+- Kalau database pernah dihapus atau tokennya diganti, hubungkan ulang (langkah 1B), lalu deploy ulang (langkah 1C).
+
+**Nilai env var tidak terlihat di Vercel**
+- Itu normal. Nilainya disembunyikan karena bersifat rahasia, dan kamu tidak perlu melihat atau menyalinnya.
+- Jangan kirim token lewat chat atau menyimpannya di repo.
 
 **Nama tidak muncul di dropdown**
 - Edit `config/team-members.js`, commit, push, dan tunggu Vercel deploy ulang.

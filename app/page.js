@@ -3,9 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TEAM_MEMBERS } from "@/config/team-members";
 import StatusCard from "@/components/StatusCard";
+import DatabaseGuide from "@/components/DatabaseGuide";
 
 const STORAGE_KEY = "papan-status-tim-nama";
 const POLL_INTERVAL_MS = 5000;
+
+async function requestMembers() {
+  const res = await fetch("/api/status", { cache: "no-store" });
+  const data = await res.json();
+  if (!res.ok) {
+    const err = new Error(data.error || "Gagal memuat data.");
+    err.code = data.code;
+    throw err;
+  }
+  return data.members;
+}
 
 export default function Page() {
   const [myName, setMyName] = useState(null);
@@ -30,13 +42,10 @@ export default function Page() {
 
   const fetchStatus = useCallback(async () => {
     try {
-      const res = await fetch("/api/status", { cache: "no-store" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal memuat data.");
-      setMembers(data.members);
+      setMembers(await requestMembers());
       setLoadError(null);
     } catch (err) {
-      setLoadError(err.message);
+      setLoadError({ code: err.code, message: err.message });
     }
   }, []);
 
@@ -45,13 +54,10 @@ export default function Page() {
   useEffect(() => {
     async function poll() {
       try {
-        const res = await fetch("/api/status", { cache: "no-store" });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Gagal memuat data.");
-        setMembers(data.members);
+        setMembers(await requestMembers());
         setLoadError(null);
       } catch (err) {
-        setLoadError(err.message);
+        setLoadError({ code: err.code, message: err.message });
       }
     }
     poll();
@@ -92,6 +98,12 @@ export default function Page() {
     return null;
   }
 
+  // Belum ada data sama sekali karena database: tampilkan panduan, bukan papan
+  // kosong. Kalau data sudah pernah tampil, gangguan sesaat cukup teks singkat.
+  if (!members && loadError?.code) {
+    return <DatabaseGuide code={loadError.code} onRetry={fetchStatus} />;
+  }
+
   if (!myName) {
     return <NamePicker onChoose={handleChooseName} />;
   }
@@ -126,7 +138,7 @@ export default function Page() {
 
       {loadError && (
         <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {loadError}
+          {loadError.message}
         </p>
       )}
 
